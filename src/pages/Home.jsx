@@ -1,10 +1,21 @@
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { categories, products } from "../data/catalog";
+import { categories, fetchProducts } from "../data/catalog";
 import CategoryCard from "../components/CategoryCard";
 import ProductCard from "../components/ProductCard";
 import SectionHeader from "../components/SectionHeader";
 
 export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchProducts()
+      .then(setProducts)
+      .catch(() => setProducts([]))
+      .finally(() => setLoading(false));
+  }, []);
+
   const featured = products.slice(0, 3);
 
   return (
@@ -20,7 +31,7 @@ export default function Home() {
               <h1 className="mt-5 text-3xl sm:text-4xl font-black tracking-tight md:text-5xl">
                 Parts for excavators, tractors, graders<span className="text-amber-300"> you name it</span> 
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-slate-300 ">
+              <p className="mt-2 text-md sm:text-base text-white font-medium ">
                 <span className="text-amber-300 font-bold text-lg">AYZO</span> is a modern and heavy-duty brand dedicated to powering the construction industry through reliable machinery imports and premium spare parts supply. We specialize in sourcing, importing, and distributing high-performance construction equipment and durable components designed to keep projects running efficiently and safely.
               </p>
 
@@ -70,7 +81,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="container-x py-12">
+      {/* <section className="container-x py-12">
         <SectionHeader
           title="Machine categories"
           subtitle="Start with strong categories and extend the catalog as your inventory grows."
@@ -79,16 +90,22 @@ export default function Home() {
         <div className="mt-6 grid gap-6 md:grid-cols-3">
           {categories.map((c) => <CategoryCard key={c.id} c={c} />)}
         </div>
-      </section>
+      </section> */}
 
       <section className="container-x pb-14">
         <SectionHeader
-          title="Featured spare parts"
-          subtitle="Demo products with SKUs, stock status, specs and a details page."
+          title="Featured parts"
+          subtitle="Products from our catalog."
         />
-        <div className="mt-6 grid gap-6 md:grid-cols-3">
-          {featured.map((p) => <ProductCard key={p.id} p={p} />)}
-        </div>
+        {loading ? (
+          <div className="mt-6 card p-10 text-center text-slate-400">Loading products…</div>
+        ) : featured.length === 0 ? (
+          <div className="mt-6 card p-10 text-center text-slate-400">No products yet. Add products in the admin panel.</div>
+        ) : (
+          <div className="mt-6 grid gap-6 md:grid-cols-3">
+            {featured.map((p) => <ProductCard key={p.id} p={p} />)}
+          </div>
+        )}
       </section>
 
       <section className=" border-t border-white/10 bg-black/15 bg-[url('/images/image%206.webp')]  bg-cover bg-center md:bg-fixed flex items-center">
@@ -97,7 +114,7 @@ export default function Home() {
             <div>
               <h3 className="text-2xl font-extrabold tracking-tight">Need a quotation?</h3>
               <p className="mt-2 text-sm text-slate-200">
-                Send the machine model, part number (if available), and photos. We’ll confirm compatibility and availability.
+                Send the machine model, part number (if available), and photos. We'll confirm compatibility and availability.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 md:justify-end">

@@ -1,6 +1,30 @@
-import {MapPin} from "lucide-react"
+import { useEffect, useState } from "react";
+import { MapPin } from "lucide-react";
+import Logo from "./Logo";
+import { Link, NavLink } from "react-router-dom";
+import { supabase } from "../lib/supabase";
+
+
 
 export default function Footer() {
+  const [contact, setContact] = useState(null);
+
+  useEffect(() => {
+    async function fetchContact() {
+      const { data, error } = await supabase
+        .from("members")
+        .select("phone, second_phone, address, instagram")
+        .order("name")
+        .limit(1);
+
+      if (!error && data && data.length > 0) {
+        setContact(data[0]);
+      }
+    }
+
+    fetchContact();
+  }, []);
+
   return (
     <footer className="border-t border-white/10 bg-black/20">
       <div className="container-x py-10">
@@ -24,7 +48,16 @@ export default function Footer() {
           <div>
             <div className="text-sm font-bold text-slate-200">Contact</div>
             <ul className="mt-2 space-y-2 text-sm text-slate-400">
-              <li>📞 +251 911 654 984 <br/><span className="pl-6">+251 911 245 148</span></li>
+              <li>
+                📞{" "}
+                {contact?.phone ?? "+251 911 654 984"}
+                {contact?.second_phone && (
+                  <>
+                    <br />
+                    <span className="pl-6">{contact.second_phone}</span>
+                  </>
+                )}
+              </li>
               <li>
                 <svg className="inline mr-2 h-5 w-5 align-middle" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
                   <defs>
@@ -37,9 +70,21 @@ export default function Footer() {
                   <circle cx="12" cy="12" r="3" stroke="url(#igGrad)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   <circle cx="17.5" cy="6.5" r="0.6" fill="url(#igGrad)" />
                 </svg>
-                <a href="https://www.instagram.com/fishassa?igsh=dnl3anhjNWE4bDl1" target="_target">Contact me on instagram</a>
+                <a
+                  href={
+                    contact?.instagram ??
+                    "https://www.instagram.com/fishassa?igsh=dnl3anhjNWE4bDl1"
+                  }
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Contact me on Instagram
+                </a>
               </li>
-              <li className="flex"><MapPin color="blue" size={22}/>  &nbsp; Addis Ababa</li>
+              <li className="flex">
+                <MapPin color="blue" size={22} /> &nbsp;
+                {contact?.address ?? "Addis Ababa"}
+              </li>
             </ul>
           </div>
         </div>
@@ -50,6 +95,7 @@ export default function Footer() {
             <span className="badge">OEM</span>
             <span className="badge">Aftermarket</span>
             <span className="badge">Fitment Support</span>
+            <NavLink to="/login" className="badge"> <img src="/images/logo%203.png" alt="logo" className="w-9 h-9" /></NavLink>
           </div>
         </div>
       </div>

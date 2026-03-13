@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { categories, products } from "../data/catalog";
+import { categories, fetchProducts } from "../data/catalog";
 import ProductCard from "../components/ProductCard";
 import SectionHeader from "../components/SectionHeader";
 
@@ -8,16 +8,27 @@ export default function Catalog() {
   const [params, setParams] = useSearchParams();
   const initialCategory = params.get("category") || "all";
 
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [category, setCategory] = useState(initialCategory);
   const [q, setQ] = useState("");
 
+  useEffect(() => {
+    fetchProducts()
+      .then(setProducts)
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
   const filtered = useMemo(() => {
     const byCategory = category === "all" ? products : products.filter((p) => p.category === category);
+    const searchStr = (p) => [p.name, p.category, p.source].filter(Boolean).join(" ").toLowerCase();
     const byQuery = q.trim()
-      ? byCategory.filter((p) => (p.name + " " + p.sku + " " + p.brand).toLowerCase().includes(q.toLowerCase()))
+      ? byCategory.filter((p) => searchStr(p).includes(q.toLowerCase()))
       : byCategory;
     return byQuery;
-  }, [category, q]);
+  }, [products, category, q]);
 
   function onCategoryChange(v) {
     setCategory(v);
@@ -31,7 +42,7 @@ export default function Catalog() {
     <div className="container-x py-12">
       <SectionHeader
         title="Catalog"
-        subtitle="Filter by machine type and search by name/SKU. Front-end demo with local data."
+        subtitle="Filter by machine type and search by name or category."
       />
 
       <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -39,7 +50,7 @@ export default function Catalog() {
           <div className="text-sm font-bold text-slate-200">Search</div>
           <input
             className="input mt-2"
-            placeholder="e.g., filter, hydraulic, EX-HY-220..."
+            placeholder="e.g., filter, hydraulic, excavator..."
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
@@ -59,10 +70,6 @@ export default function Catalog() {
               </button>
             ))}
           </div>
-
-          <div className="mt-6 rounded-xl bg-black/30 p-4 text-xs text-slate-400 ring-1 ring-white/10">
-            Later: connect to your backend API and load products dynamically.
-          </div>
         </div>
 
         <div className="md:col-span-2">
@@ -72,7 +79,11 @@ export default function Catalog() {
             </div>
           </div>
 
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="card p-10 text-center text-slate-400">Loading products…</div>
+          ) : error ? (
+            <div className="card p-10 text-center text-rose-400">{error}</div>
+          ) : filtered.length === 0 ? (
             <div className="card p-10 text-center text-slate-400">
               No products match your filters. Try a different keyword or category.
             </div>

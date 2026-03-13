@@ -1,6 +1,25 @@
-import {MapPin} from "lucide-react"           
-
+import { useEffect, useState } from "react";
+import { MapPin } from "lucide-react";
+import { supabase } from "../lib/supabase";
+          
 export default function About() {
+  const [member, setMember] = useState(null);
+
+  useEffect(() => {
+    async function fetchMember() {
+      const { data, error } = await supabase
+        .from("members")
+        .select("name, Email, phone, second_phone, address, instagram, bio")
+        .order("name")
+        .limit(1);
+
+      if (!error && data && data.length > 0) {
+        setMember(data[0]);
+      }
+    }
+
+    fetchMember();
+  }, []);
   return (
     <div className="container-x py-12">
       <div className="grid gap-6 md:grid-cols-2">
@@ -40,8 +59,18 @@ export default function About() {
           </p>
 
           <div className="mt-6 space-y-3 text-sm text-slate-300">
-            <div className="rounded-xl bg-black/30 p-4 ring-1 ring-white/10">📞 +251 911 654 984<br /><span className="pl-6">+251 911 245 148</span></div>
-            <div className="rounded-xl bg-black/30 p-4 ring-1 ring-white/10"><svg className="inline mr-2 h-5 w-5 align-middle" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
+            <div className="rounded-xl bg-black/30 p-4 ring-1 ring-white/10">
+              📞{" "}
+              {member?.phone ?? "+251 911 654 984"}
+              {member?.second_phone && (
+                <>
+                  <br />
+                  <span className="pl-6">{member.second_phone}</span>
+                </>
+              )}
+            </div>
+            <div className="rounded-xl bg-black/30 p-4 ring-1 ring-white/10">
+              <svg className="inline mr-2 h-5 w-5 align-middle" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
                   <defs>
                     <linearGradient id="igGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                       <stop offset="0%" stopColor="#ef4444" />
@@ -51,14 +80,28 @@ export default function About() {
                   <rect x="3" y="3" width="18" height="18" rx="5" stroke="url(#igGrad)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   <circle cx="12" cy="12" r="3" stroke="url(#igGrad)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                   <circle cx="17.5" cy="6.5" r="0.6" fill="url(#igGrad)" />
-                </svg><a href="https://www.instagram.com/fishassa?igsh=dnl3anhjNWE4bDl1">Contact me on Instagram</a></div>
-            <div className="rounded-xl bg-black/30 p-4 ring-1 ring-white/10 flex"><MapPin color="blue"/> &nbsp;  Addis Ababa </div>
+                </svg>
+              <a
+                href={
+                  member?.instagram ??
+                  "https://www.instagram.com/fishassa?igsh=dnl3anhjNWE4bDl1"
+                }
+                target="_blank"
+                rel="noreferrer"
+              >
+                Contact me on Instagram
+              </a>
+            </div>
+            <div className="rounded-xl bg-black/30 p-4 ring-1 ring-white/10 flex">
+              <MapPin color="blue" /> &nbsp; {member?.address ?? "Addis Ababa"}
+            </div>
           </div>
 
           <div className="mt-6 rounded-2xl bg-black/30 p-6 ring-1 ring-white/10">
             <div className="text-sm font-bold text-slate-200">Suggested next step</div>
             <p className="mt-2 text-sm text-slate-400">
-              Use the contact form to request a quotation, or browse the catalog to find similar parts.
+              {member?.bio ||
+                "Use the contact form to request a quotation, or browse the catalog to find similar parts."}
             </p>
           </div>
         </aside>
